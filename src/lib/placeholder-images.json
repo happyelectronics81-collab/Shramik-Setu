@@ -1,3 +1,23 @@
+
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "worker-1",
+      "description": "A skilled carpenter smiling",
+      "imageUrl": "https://picsum.photos/seed/worker1/400/400",
+      "imageHint": "carpenter portrait"
+    },
+    {
+      "id": "worker-2",
+      "description": "An electrician working on a panel",
+      "imageUrl": "https://picsum.photos/seed/worker2/400/400",
+      "imageHint": "electrician working"
+    },
+    {
+      "id": "worker-3",
+      "description": "A plumber with tools",
+      "imageUrl": "https://picsum.photos/seed/worker3/400/400",
+      "imageHint": "plumber professional"
+    }
+  ]
 }

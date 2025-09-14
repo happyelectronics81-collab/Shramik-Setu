@@ -1,0 +1,46 @@
+import { Timestamp } from "firebase/firestore";
+
+interface BaseUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  avatarUrl?: string;
+  createdAt: Timestamp;
+}
+
+export interface WorkerProfile extends BaseUser {
+  role: 'worker';
+  skills: string[];
+  reviews?: Review[];
+  bio?: string;
+}
+
+export interface ProviderProfile extends BaseUser {
+  role: 'provider';
+  companyName?: string;
+}
+
+export type User = WorkerProfile | ProviderProfile;
+
+export interface Job {
+  id: string;
+  providerId: string;
+  title: string;
+  description: string;
+  location: string;
+  requiredSkills: string[];
+  status: 'open' | 'in-progress' | 'closed';
+  postedAt: Timestamp;
+}
+
+export interface Review {
+  id: string;
+  workerId: string;
+  providerId: string;
+  jobId: string;
+  rating: number; // 1-5
+  comment: string;
+  createdAt: Timestamp;
+}
