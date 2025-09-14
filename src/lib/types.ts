@@ -10,11 +10,24 @@ interface BaseUser {
   createdAt?: Timestamp; // Make optional for mock data
 }
 
+export interface WorkHistory {
+    jobTitle: string;
+    company: string;
+    duration: string;
+}
+
+export interface WorkImage {
+    imageUrl: string;
+    description: string;
+}
+
 export interface WorkerProfile extends BaseUser {
   role: 'worker';
   skills: string[];
   reviews?: Review[];
   bio?: string;
+  workHistory?: WorkHistory[];
+  workImages?: WorkImage[];
 }
 
 export interface ProviderProfile extends BaseUser {

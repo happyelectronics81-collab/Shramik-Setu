@@ -3,13 +3,15 @@ import { app } from '@/lib/firebase';
 import type { WorkerProfile, Review } from '@/lib/types';
 import { notFound } from 'next/navigation';
 import { getMockWorker } from '@/lib/mock-data';
+import Image from 'next/image';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, MapPin, Wrench, MessageSquare, Star, User } from 'lucide-react';
+import { Mail, Phone, MapPin, Wrench, MessageSquare, Star, User, Briefcase, Camera } from 'lucide-react';
 import { ReviewSummary } from './ReviewSummary';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 async function getWorker(id: string): Promise<{worker: WorkerProfile, reviews: Review[]} | null> {
   try {
@@ -101,6 +103,50 @@ export default async function WorkerDetailsPage({ params }: { params: { id:strin
                              {worker.skills.map(skill => <Badge key={skill} variant="secondary" className="text-base py-1 px-3">{skill}</Badge>)}
                         </CardContent>
                     </Card>
+
+                    {worker.workImages && worker.workImages.length > 0 && (
+                        <Card>
+                            <CardHeader><CardTitle className="flex items-center gap-2"><Camera className="h-5 w-5 text-primary" /> Work Showcase</CardTitle></CardHeader>
+                            <CardContent>
+                                <Carousel className="w-full">
+                                    <CarouselContent>
+                                        {worker.workImages.map((image, index) => (
+                                        <CarouselItem key={index}>
+                                            <div className="p-1">
+                                            <Card>
+                                                <CardContent className="relative aspect-video flex items-center justify-center p-0 overflow-hidden rounded-lg">
+                                                     <Image src={image.imageUrl} alt={image.description} fill className="object-cover" />
+                                                </CardContent>
+                                                <CardDescription className="p-4 text-center">{image.description}</CardDescription>
+                                            </Card>
+                                            </div>
+                                        </CarouselItem>
+                                        ))}
+                                    </CarouselContent>
+                                    <CarouselPrevious className="ml-14" />
+                                    <CarouselNext className="mr-14" />
+                                </Carousel>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {worker.workHistory && worker.workHistory.length > 0 && (
+                        <Card>
+                            <CardHeader><CardTitle className="flex items-center gap-2"><Briefcase className="h-5 w-5 text-primary" /> Work History</CardTitle></CardHeader>
+                            <CardContent className="space-y-4">
+                                {worker.workHistory.map((job, index) => (
+                                    <div key={index} className="flex gap-4">
+                                        <div className="font-semibold">{job.duration}</div>
+                                        <div>
+                                            <h4 className="font-semibold">{job.jobTitle}</h4>
+                                            <p className="text-sm text-muted-foreground">{job.company}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )}
+
                      <Card>
                         <CardHeader><CardTitle className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-primary" /> Reviews</CardTitle></CardHeader>
                         <CardContent>

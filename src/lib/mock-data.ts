@@ -71,7 +71,16 @@ export const mockWorkers: WorkerProfile[] = [
         skills: ['Plumbing', 'Pipe Fitting', 'Drain Cleaning'],
         bio: '10+ years of experience in residential and commercial plumbing. I take pride in my work and ensure a clean and efficient job every time.',
         avatarUrl: 'https://picsum.photos/seed/worker1/200',
-        reviews: mockReviews.filter(r => r.workerId === 'worker-1')
+        reviews: mockReviews.filter(r => r.workerId === 'worker-1'),
+        workHistory: [
+            { jobTitle: 'Senior Plumber', company: 'Mumbai Plumbing Services', duration: '2018 - Present' },
+            { jobTitle: 'Plumbing Apprentice', company: 'Reliable Plumbers', duration: '2015 - 2018' },
+        ],
+        workImages: [
+            { imageUrl: 'https://picsum.photos/seed/work1a/600/400', description: 'Modern bathroom fixture installation.' },
+            { imageUrl: 'https://picsum.photos/seed/work1b/600/400', description: 'Complex pipe fitting for a new construction.' },
+            { imageUrl: 'https://picsum.photos/seed/work1c/600/400', description: 'Emergency drain cleaning service.' },
+        ]
     },
     {
         id: 'worker-2',
@@ -83,7 +92,16 @@ export const mockWorkers: WorkerProfile[] = [
         skills: ['Electrical Wiring', 'Appliance Repair', 'Lighting Installation'],
         bio: 'Licensed electrician with expertise in modern smart home systems and traditional wiring. Safety and quality are my top priorities.',
         avatarUrl: 'https://picsum.photos/seed/worker2/200',
-        reviews: mockReviews.filter(r => r.workerId === 'worker-2')
+        reviews: mockReviews.filter(r => r.workerId === 'worker-2'),
+        workHistory: [
+            { jobTitle: 'Master Electrician', company: 'Delhi Electricians Guild', duration: '2020 - Present' },
+            { jobTitle: 'Electrician', company: 'City Electricals', duration: '2017 - 2020' },
+        ],
+        workImages: [
+            { imageUrl: 'https://picsum.photos/seed/work2a/600/400', description: 'Smart home lighting control panel.' },
+            { imageUrl: 'https://picsum.photos/seed/work2b/600/400', description: 'Complete rewiring of a vintage home.' },
+            { imageUrl: 'https://picsum.photos/seed/work2c/600/400', description: 'Outdoor security camera installation.' },
+        ]
     },
     {
         id: 'worker-3',
@@ -95,7 +113,14 @@ export const mockWorkers: WorkerProfile[] = [
         skills: ['Carpentry', 'Furniture Assembly', 'Wood Finishing'],
         bio: 'Skilled carpenter with an eye for detail. I build and repair everything from custom cabinets to furniture.',
         avatarUrl: 'https://picsum.photos/seed/worker3/200',
-        reviews: []
+        reviews: [],
+         workHistory: [
+            { jobTitle: 'Lead Carpenter', company: 'Bangalore Fine Woodworks', duration: '2019 - Present' },
+        ],
+        workImages: [
+            { imageUrl: 'https://picsum.photos/seed/work3a/600/400', description: 'Custom-built hardwood bookshelf.' },
+            { imageUrl: 'https://picsum.photos/seed/work3b/600/400', description: 'Restoration of an antique chair.' },
+        ]
     },
     {
         id: 'worker-4',
@@ -107,7 +132,10 @@ export const mockWorkers: WorkerProfile[] = [
         skills: ['Painting', 'Wall Texturing', 'Drywall Repair'],
         bio: 'Professional painter available for interior and exterior projects. I deliver a perfect finish.',
         avatarUrl: 'https://picsum.photos/seed/worker4/200',
-        reviews: []
+        reviews: [],
+        workImages: [
+             { imageUrl: 'https://picsum.photos/seed/work4a/600/400', description: 'Accent wall with textured paint.' },
+        ]
     }
 ];
 
