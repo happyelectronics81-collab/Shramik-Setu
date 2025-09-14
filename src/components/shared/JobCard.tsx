@@ -10,13 +10,14 @@ interface JobCardProps {
 }
 
 export function JobCard({ job }: JobCardProps) {
+  const companyName = job.provider?.companyName || job.provider?.name || 'A Provider';
   return (
     <Card className="flex flex-col h-full hover:shadow-lg transition-shadow duration-300">
       <CardHeader>
         <CardTitle className="font-headline text-xl leading-tight">{job.title}</CardTitle>
         <CardDescription className="flex items-center gap-2 pt-2">
             <Briefcase className="h-4 w-4" />
-            <span>(Company name placeholder)</span>
+            <span>{companyName}</span>
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">

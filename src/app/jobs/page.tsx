@@ -1,18 +1,37 @@
 
 import { Suspense } from 'react';
-import { getFirestore, collection, query, orderBy, getDocs } from 'firebase/firestore';
+import { getFirestore, collection, query, orderBy, getDocs, where } from 'firebase/firestore';
 import { app } from '@/lib/firebase';
-import type { Job } from '@/lib/types';
-
+import type { Job, ProviderProfile } from '@/lib/types';
+import { mockJobs, mockProviders } from '@/lib/mock-data';
 import { JobCard } from '@/components/shared/JobCard';
 import { JobCardSkeleton } from '@/components/shared/Skeletons';
 
-async function getAllJobs() {
-  const db = getFirestore(app);
-  const jobsCol = collection(db, 'jobs');
-  const q = query(jobsCol, orderBy('postedAt', 'desc'));
-  const jobSnapshot = await getDocs(q);
-  return jobSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Job));
+async function getAllJobs(): Promise<Job[]> {
+  try {
+    const db = getFirestore(app);
+    const jobsCol = collection(db, 'jobs');
+    const q = query(jobsCol, orderBy('postedAt', 'desc'));
+    const jobSnapshot = await getDocs(q);
+    const jobs = jobSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Job));
+
+    if (jobs.length > 0) {
+      // Fetch provider info for each job
+      const providerIds = [...new Set(jobs.map(job => job.providerId))];
+      if(providerIds.length > 0) {
+        const providersQuery = query(collection(db, 'users'), where('__name__', 'in', providerIds));
+        const providersSnap = await getDocs(providersQuery);
+        const providersMap = new Map(providersSnap.docs.map(doc => [doc.id, doc.data() as ProviderProfile]));
+        return jobs.map(job => ({ ...job, provider: providersMap.get(job.providerId) }));
+      }
+      return jobs;
+    }
+  } catch (error) {
+    console.warn("Could not fetch jobs from Firestore, using mock data.", error);
+  }
+  
+  // Fallback to mock data
+  return mockJobs;
 }
 
 async function JobsList() {

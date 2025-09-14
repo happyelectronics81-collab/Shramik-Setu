@@ -7,34 +7,42 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, Calendar, Building, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
 import { MatchedWorkers } from './MatchedWorkers';
+import { getMockJob } from '@/lib/mock-data';
 
 async function getJob(id: string): Promise<{job: Job, provider: ProviderProfile} | null> {
-  const db = getFirestore(app);
-  const jobRef = doc(db, 'jobs', id);
-  const jobSnap = await getDoc(jobRef);
+  try {
+    const db = getFirestore(app);
+    const jobRef = doc(db, 'jobs', id);
+    const jobSnap = await getDoc(jobRef);
 
-  if (!jobSnap.exists()) {
-    return null;
-  }
-  
-  const job = { id: jobSnap.id, ...jobSnap.data() } as Job;
+    if (jobSnap.exists()) {
+      const job = { id: jobSnap.id, ...jobSnap.data() } as Job;
 
-  if (!job.providerId) {
-      console.error(`Job ${job.id} is missing providerId`);
-      return null;
-  }
-
-  const providerRef = doc(db, 'users', job.providerId);
-  const providerSnap = await getDoc(providerRef);
-  const provider = providerSnap.exists() ? { id: providerSnap.id, ...providerSnap.data() } as ProviderProfile : null;
-
-
-  if (!provider) {
-    console.error(`Provider not found for job ${job.id} with providerId ${job.providerId}`);
-    return { job, provider: { name: "Unknown Provider"} as ProviderProfile }; // Return job with a placeholder provider
+      if (job.providerId) {
+          const providerRef = doc(db, 'users', job.providerId);
+          const providerSnap = await getDoc(providerRef);
+          if(providerSnap.exists()){
+            const provider = { id: providerSnap.id, ...providerSnap.data() } as ProviderProfile;
+            return { job, provider };
+          }
+      }
+      // Job exists but provider doesn't, return with placeholder
+      return { job, provider: { name: "Unknown Provider"} as ProviderProfile };
+    }
+  } catch (error) {
+    console.warn(`Could not fetch job ${id} from Firestore, using mock data.`, error);
   }
 
-  return { job, provider };
+  // Fallback to mock data if Firestore fetch fails or document doesn't exist
+  const mockJob = getMockJob(id);
+  if (mockJob) {
+      return {
+          job: mockJob,
+          provider: mockJob.provider || { name: "Unknown Mock Provider"} as ProviderProfile
+      };
+  }
+
+  return null;
 }
 
 export default async function JobDetailsPage({ params }: { params: { id: string } }) {

@@ -7,7 +7,7 @@ interface BaseUser {
   phone: string;
   location: string;
   avatarUrl?: string;
-  createdAt: Timestamp;
+  createdAt?: Timestamp; // Make optional for mock data
 }
 
 export interface WorkerProfile extends BaseUser {
@@ -27,6 +27,7 @@ export type User = WorkerProfile | ProviderProfile;
 export interface Job {
   id: string;
   providerId: string;
+  provider?: ProviderProfile; // Add optional provider profile
   title: string;
   description: string;
   location: string;
@@ -43,4 +44,5 @@ export interface Review {
   rating: number; // 1-5
   comment: string;
   createdAt: Timestamp;
+  providerName?: string; // Add optional provider name
 }

@@ -2,6 +2,7 @@ import { doc, getDoc, getFirestore, collection, query, where, getDocs } from 'fi
 import { app } from '@/lib/firebase';
 import type { WorkerProfile, Review } from '@/lib/types';
 import { notFound } from 'next/navigation';
+import { getMockWorker } from '@/lib/mock-data';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -11,21 +12,31 @@ import { Mail, Phone, MapPin, Wrench, MessageSquare, Star, User } from 'lucide-r
 import { ReviewSummary } from './ReviewSummary';
 
 async function getWorker(id: string): Promise<{worker: WorkerProfile, reviews: Review[]} | null> {
-  const db = getFirestore(app);
-  const workerRef = doc(db, 'users', id);
-  const workerSnap = await getDoc(workerRef);
+  try {
+    const db = getFirestore(app);
+    const workerRef = doc(db, 'users', id);
+    const workerSnap = await getDoc(workerRef);
 
-  if (!workerSnap.exists() || workerSnap.data()?.role !== 'worker') {
-    return null;
+    if (workerSnap.exists() && workerSnap.data()?.role === 'worker') {
+      const worker = { id: workerSnap.id, ...workerSnap.data() } as WorkerProfile;
+      const reviewsQuery = query(collection(db, 'reviews'), where('workerId', '==', id));
+      const reviewsSnap = await getDocs(reviewsQuery);
+      const reviews = reviewsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Review));
+      return { worker, reviews };
+    }
+  } catch (error) {
+     console.warn(`Could not fetch worker ${id} from Firestore, using mock data.`, error);
   }
-  
-  const worker = { id: workerSnap.id, ...workerSnap.data() } as WorkerProfile;
 
-  const reviewsQuery = query(collection(db, 'reviews'), where('workerId', '==', id));
-  const reviewsSnap = await getDocs(reviewsQuery);
-  const reviews = reviewsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Review));
+  const mockWorker = getMockWorker(id);
+  if (mockWorker) {
+    return {
+      worker: mockWorker,
+      reviews: mockWorker.reviews || []
+    }
+  }
 
-  return { worker, reviews };
+  return null;
 }
 
 const getInitials = (name: string) => {
@@ -103,7 +114,7 @@ export default async function WorkerDetailsPage({ params }: { params: { id:strin
                                                     <Star key={i} className={`w-4 h-4 ${i < review.rating ? 'fill-current' : ''}`} />
                                                 ))}
                                             </div>
-                                            <p className="font-semibold text-sm">Provider Name</p>
+                                            <p className="font-semibold text-sm">{review.providerName || 'A Provider'}</p>
                                         </div>
                                         <p className="text-muted-foreground italic">"{review.comment}"</p>
                                     </div>

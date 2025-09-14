@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { getFirestore, collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
 import { app } from '@/lib/firebase';
 import type { Job, WorkerProfile } from '@/lib/types';
+import { mockJobs, mockWorkers } from '@/lib/mock-data';
 
 import { Button } from '@/components/ui/button';
 import { JobCard } from '@/components/shared/JobCard';
@@ -15,21 +16,31 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 async function getRecentJobs() {
-  const db = getFirestore(app);
-  const jobsCol = collection(db, 'jobs');
-  const q = query(jobsCol, orderBy('postedAt', 'desc'), limit(4));
-  const jobSnapshot = await getDocs(q);
-  return jobSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Job));
+  try {
+    const db = getFirestore(app);
+    const jobsCol = collection(db, 'jobs');
+    const q = query(jobsCol, orderBy('postedAt', 'desc'), limit(4));
+    const jobSnapshot = await getDocs(q);
+    const jobs = jobSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Job));
+    if (jobs.length > 0) return jobs;
+  } catch (error) {
+    console.warn("Could not fetch jobs from Firestore, using mock data.", error);
+  }
+  return mockJobs.slice(0, 4);
 }
 
 async function getTopWorkers() {
-  const db = getFirestore(app);
-  const usersCol = collection(db, 'users');
-  const q = query(usersCol, orderBy('name'), limit(4)); 
-  const userSnapshot = await getDocs(q);
-  return userSnapshot.docs
-    .map(doc => ({ id: doc.id, ...doc.data() } as WorkerProfile))
-    .filter(user => user.role === 'worker');
+    try {
+        const db = getFirestore(app);
+        const usersCol = collection(db, 'users');
+        const q = query(usersCol, where('role', '==', 'worker'), limit(4));
+        const userSnapshot = await getDocs(q);
+        const workers = userSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WorkerProfile));
+        if (workers.length > 0) return workers;
+    } catch (error) {
+        console.warn("Could not fetch workers from Firestore, using mock data.", error);
+    }
+    return mockWorkers.slice(0, 4);
 }
 
 async function JobsList() {

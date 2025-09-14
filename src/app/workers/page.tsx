@@ -1,21 +1,25 @@
 import { Suspense } from 'react';
-import { getFirestore, collection, query, getDocs } from 'firebase/firestore';
+import { getFirestore, collection, query, getDocs, where } from 'firebase/firestore';
 import { app } from '@/lib/firebase';
 import type { WorkerProfile } from '@/lib/types';
+import { mockWorkers } from '@/lib/mock-data';
 
 import { WorkerCard } from '@/components/shared/WorkerCard';
 import { WorkerCardSkeleton } from '@/components/shared/Skeletons';
 
 async function getAllWorkers() {
-  const db = getFirestore(app);
-  const usersCol = collection(db, 'users');
-  // In a real app, you'd probably want to filter for role === 'worker' here
-  // but for now we fetch all and filter in the component.
-  const q = query(usersCol);
-  const userSnapshot = await getDocs(q);
-  return userSnapshot.docs
-    .map(doc => ({ id: doc.id, ...doc.data() } as WorkerProfile))
-    .filter(user => user.role === 'worker');
+  try {
+    const db = getFirestore(app);
+    const usersCol = collection(db, 'users');
+    const q = query(usersCol, where("role", "==", "worker"));
+    const userSnapshot = await getDocs(q);
+    const workers = userSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as WorkerProfile));
+    if (workers.length > 0) return workers;
+  } catch (error) {
+    console.warn("Could not fetch workers from Firestore, using mock data.", error);
+  }
+
+  return mockWorkers;
 }
 
 async function WorkersList() {
