@@ -17,10 +17,13 @@ interface MatchedWorkersProps {
     job: Job;
 }
 
-type MatchResult = {
-    workerId: string;
+type AIResult = {
+    workerId: string; // This is the temporary ID from the AI
     matchScore: number;
     reason: string;
+}
+
+type MatchResult = AIResult & {
     profile: WorkerProfile;
 }
 
@@ -43,15 +46,19 @@ export function MatchedWorkers({ job }: MatchedWorkersProps) {
             .map(doc => ({ id: doc.id, ...doc.data() }) as WorkerProfile)
             .filter(user => user.role === 'worker');
 
-        const workerProfilesForAI = allWorkers.map(w => (
-            `Worker ID: ${w.id}, Skills: ${w.skills.join(', ')}, Location: ${w.location}, Bio: ${w.bio || 'Not provided'}`
-        ));
+        // Create a map from a temporary index-based ID to the real worker object
+        const workerMap = new Map<string, WorkerProfile>();
+        const workerProfilesForAI = allWorkers.map((w, index) => {
+            const tempId = `worker_${index}`;
+            workerMap.set(tempId, w);
+            return `Worker ID: ${tempId}, Skills: ${w.skills.join(', ')}, Location: ${w.location}, Bio: ${w.bio || 'Not provided'}`;
+        });
 
         const { matches: aiMatches } = await getMatchedWorkers(job.description, workerProfilesForAI);
         
         const enrichedMatches = aiMatches
-            .map(match => {
-                const profile = allWorkers.find(w => w.id === match.workerId);
+            .map((match: AIResult) => {
+                const profile = workerMap.get(match.workerId);
                 return profile ? { ...match, profile } : null;
             })
             .filter((m): m is MatchResult => m !== null)
@@ -75,18 +82,18 @@ export function MatchedWorkers({ job }: MatchedWorkersProps) {
                 ) : matches.length > 0 ? (
                     <div className="space-y-4">
                         {matches.map(match => (
-                            <div key={match.workerId} className="p-3 border rounded-lg">
+                            <div key={match.profile.id} className="p-3 border rounded-lg">
                                 <div className="flex items-center gap-3">
                                     <Avatar>
                                         <AvatarImage src={match.profile.avatarUrl || `https://picsum.photos/seed/${match.profile.id}/100`} />
                                         <AvatarFallback>{getInitials(match.profile.name)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-grow">
-                                        <Link href={`/workers/${match.workerId}`} className="font-semibold hover:underline">{match.profile.name}</Link>
+                                        <Link href={`/workers/${match.profile.id}`} className="font-semibold hover:underline">{match.profile.name}</Link>
                                         <p className="text-sm text-muted-foreground">{match.profile.location}</p>
                                     </div>
                                     <Button asChild size="sm" variant="secondary">
-                                        <Link href={`/workers/${match.workerId}`}>View</Link>
+                                        <Link href={`/workers/${match.profile.id}`}>View</Link>
                                     </Button>
                                 </div>
                                 <div className="mt-3">
@@ -101,11 +108,11 @@ export function MatchedWorkers({ job }: MatchedWorkersProps) {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center space-y-4">
+                     <div className="text-center space-y-4 py-4">
                         <p className="text-muted-foreground">
-                            {hasSearched ? "No suitable workers found." : "Click below to let our AI find the best workers for this job."}
+                            {hasSearched ? "No suitable workers found with AI." : "Let our AI find the best workers for this job."}
                         </p>
-                        <Button onClick={findMatches}>Find Matches</Button>
+                        <Button onClick={findMatches} disabled={isLoading}>Find Matches</Button>
                     </div>
                 )}
             </CardContent>

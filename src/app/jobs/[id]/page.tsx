@@ -19,13 +19,19 @@ async function getJob(id: string): Promise<{job: Job, provider: ProviderProfile}
   
   const job = { id: jobSnap.id, ...jobSnap.data() } as Job;
 
+  if (!job.providerId) {
+      console.error(`Job ${job.id} is missing providerId`);
+      return null;
+  }
+
   const providerRef = doc(db, 'users', job.providerId);
   const providerSnap = await getDoc(providerRef);
   const provider = providerSnap.exists() ? { id: providerSnap.id, ...providerSnap.data() } as ProviderProfile : null;
 
 
   if (!provider) {
-    return null; // Or handle case where provider is not found
+    console.error(`Provider not found for job ${job.id} with providerId ${job.providerId}`);
+    return { job, provider: { name: "Unknown Provider"} as ProviderProfile }; // Return job with a placeholder provider
   }
 
   return { job, provider };
@@ -34,7 +40,7 @@ async function getJob(id: string): Promise<{job: Job, provider: ProviderProfile}
 export default async function JobDetailsPage({ params }: { params: { id: string } }) {
   const data = await getJob(params.id);
 
-  if (!data) {
+  if (!data || !data.job) {
     notFound();
   }
   
@@ -51,16 +57,16 @@ export default async function JobDetailsPage({ params }: { params: { id: string 
                      <div className="flex flex-wrap gap-x-6 gap-y-2 text-muted-foreground pt-2">
                         <div className="flex items-center gap-2">
                             <Building className="h-4 w-4" />
-                            <span>{provider.companyName || provider.name}</span>
+                            <span>{provider?.companyName || provider?.name || 'N/A'}</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
                             <span>{job.location}</span>
                         </div>
-                         <div className="flex items-center gap-2">
+                         {job.postedAt && <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4" />
                             <span>Posted on {format(job.postedAt.toDate(), 'PPP')}</span>
-                        </div>
+                        </div>}
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
