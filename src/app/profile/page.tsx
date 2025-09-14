@@ -11,6 +11,7 @@ import { Loader2, Mail, Phone, MapPin, Building, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
 
 const getInitials = (name: string) => {
+  if (!name) return '';
   return name.split(' ').map(n => n[0]).join('').toUpperCase();
 }
 
