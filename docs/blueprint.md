@@ -2,12 +2,10 @@
 
 ## Core Features:
 
-- Dual-Role Authentication: Allows workers and providers to register and login with role-specific forms. Stores user data in Firestore.
-- AI Job Matching: Uses the `matchWorkersToJobs` tool flow to suggest suitable workers for a job.
-- AI Skill Suggestions: Uses the `suggestJobSkills` tool flow to offer smart suggestions for what skills providers might seek, when posting a job.
-- Worker Profile Summarization: Utilizes the `summarizeWorkerReviews` flow to generate concise summaries of worker reviews and ratings.
+- Dual-Role Authentication: Allows workers and clients to register and login with role-specific forms. Stores user data in Firestore.
+- AI Job Matching: Uses the `matchWorkersToJob` tool flow to suggest suitable workers for a job.
 - Worker and Job Profiles: Dynamic profile pages displaying worker skills, experience, and job details fetched from Firestore.
-- Job Posting: Providers can post jobs with detailed descriptions, location, and required skills.
+- Job Posting: Clients can post jobs with detailed descriptions, location, and required skills.
 - Responsive UI: Mobile-responsive design built with ShadCN/UI components, ensuring accessibility and usability across devices.
 
 ## Style Guidelines:

@@ -23,12 +23,12 @@ export type MatchWorkersToJobsInput = z.infer<typeof MatchWorkersToJobsInputSche
 const MatchWorkersToJobsOutputSchema = z.array(
   z.object({
     workerId: z.string().describe('The ID of the worker.'),
-    matchScore: z
-      .number()
-      .describe('A score indicating how well the worker matches the job.'),
-    reason: z
-      .string()
-      .describe('Explanation of why the worker is a good match for the job.'),
+    matchScore:
+      z
+        .number()
+        .describe('A score indicating how well the worker matches the job.'),
+    reason:
+      z.string().describe('Explanation of why the worker is a good match for the job.'),
   })
 );
 
