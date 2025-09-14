@@ -5,9 +5,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { getFirestore, doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { getFirestore, doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { app } from "@/lib/firebase";
-import type { WorkerProfile, ProviderProfile } from "@/lib/types";
+import type { WorkerProfile, ProviderProfile, User } from "@/lib/types";
 
 import { suggestJobSkills } from "@/ai/flows/suggest-job-skills";
 import { summarizeWorkerReviews } from "@/ai/flows/summarize-worker-reviews";
@@ -29,13 +29,20 @@ export async function createUser(userData: UserData) {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    await setDoc(doc(db, "users", user.uid), {
+    const userDocRef = doc(db, "users", user.uid);
+    await setDoc(userDocRef, {
       ...profileData,
       email,
       createdAt: serverTimestamp(),
     });
+    
+    // Sign in the user after creating the account and profile
+    await signInWithEmailAndPassword(auth, email, password);
+    
+    const newUserDoc = await getDoc(userDocRef);
+    const newUser = { id: newUserDoc.id, ...newUserDoc.data() } as User;
 
-    return { uid: user.uid };
+    return { user: newUser };
   } catch (error: any) {
     return { error: error.message };
   }

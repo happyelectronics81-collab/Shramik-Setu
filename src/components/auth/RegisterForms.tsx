@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { createUser } from '@/app/actions';
+import { useAuth } from '@/context/auth-context';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -55,6 +56,7 @@ const SKILLS = [
 function WorkerRegisterForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const { setUser } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof workerSchema>>({
@@ -82,14 +84,15 @@ function WorkerRegisterForm() {
         title: 'Registration failed',
         description: result.error,
       });
+      setIsLoading(false);
     } else {
+      setUser(result.user!);
       toast({
         title: 'Registration successful!',
         description: 'Redirecting to your profile...',
       });
       router.push('/profile');
     }
-    setIsLoading(false);
   }
 
   return (
@@ -165,6 +168,7 @@ function WorkerRegisterForm() {
 function ProviderRegisterForm() {
     const router = useRouter();
     const { toast } = useToast();
+    const { setUser } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
 
     const form = useForm<z.infer<typeof providerSchema>>({
@@ -190,14 +194,15 @@ function ProviderRegisterForm() {
                 title: 'Registration failed',
                 description: result.error,
             });
+            setIsLoading(false);
         } else {
+            setUser(result.user!);
             toast({
                 title: 'Registration successful!',
                 description: 'Redirecting to your profile...',
             });
             router.push('/profile');
         }
-        setIsLoading(false);
     }
 
     return (
